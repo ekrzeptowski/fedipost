@@ -2,11 +2,11 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAppDispatch } from '@/redux/hooks';
 import { getAccessToken } from '@/redux/features/user/userSlice';
-import { useEffect } from 'react';
+import { useEffect, Suspense } from 'react';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/redux/store';
 
-export default function CallbackPage() {
+function CallbackContent() {
   const searchParams = useSearchParams();
   const code = searchParams.get('code');
   const router = useRouter();
@@ -43,5 +43,13 @@ export default function CallbackPage() {
         <h1>Something went wrong. Please try again.</h1>
       )}
     </div>
+  );
+}
+
+export default function CallbackPage() {
+  return (
+    <Suspense fallback={<div><h1>Loading...</h1></div>}>
+      <CallbackContent />
+    </Suspense>
   );
 }

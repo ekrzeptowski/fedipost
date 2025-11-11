@@ -37,12 +37,14 @@ import { postSchema, ScheduledStatusToPostSchema } from '../postSchema';
 import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/redux/store';
+import { use } from 'react';
 
 export default function PostSchedulePage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
+  const { id } = use(params);
   const router = useRouter();
 
   const accessToken = useSelector((state: RootState) => state.user.accessToken);
@@ -63,7 +65,7 @@ export default function PostSchedulePage({
     },
   });
   const foundStatus = useGetScheduledStatusesQuery().data?.find(
-    (status) => status.id === params.id
+    (status) => status.id === id
   );
 
   useEffect(() => {
@@ -78,9 +80,9 @@ export default function PostSchedulePage({
             : undefined,
         },
       });
-  }, [params.id, foundStatus]);
+  }, [id, foundStatus]);
 
-  const isEdit = params.id !== 'new';
+  const isEdit = id !== 'new';
 
   function onSubmit(values: z.infer<typeof postSchema>) {
     // make spoiler_text required if sensitive is true
@@ -101,7 +103,7 @@ export default function PostSchedulePage({
       },
     };
     isEdit
-      ? editScheduled({ id: params.id, post: valuesCopy })
+      ? editScheduled({ id: id, post: valuesCopy })
       : schedule(valuesCopy);
     // redirect to scheduled page
     router.push('/app/scheduled');
